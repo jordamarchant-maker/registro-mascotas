@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eliminar Mascota</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Eliminar Mascota</h1>
+    <a href="index.html" class="btn-back">← Volver al Menú</a>
+
+    <form id="form-eliminar">
+      <label for="tipo">Eliminar por</label>
+      <select id="tipo">
+        <option value="nombre">Nombre de la mascota (elimina 1)</option>
+        <option value="rut">RUT del dueño (elimina todas sus mascotas)</option>
+      </select>
+
+      <label for="valor">Valor</label>
+      <input type="text" id="valor" placeholder="Ej: Firulais o 12345678-9" required>
+
+      <button type="submit" class="btn btn-danger">Eliminar</button>
+    </form>
+
+    <div id="mensaje"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-eliminar');
+    const mensajeDiv = document.getElementById('mensaje');
+
+    function mostrarMensaje(texto, tipo) {
+      mensajeDiv.innerHTML = `<div class="mensaje ${tipo}">${texto}</div>`;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById('tipo').value;
+      const valor = document.getElementById('valor').value.trim();
+
+      mensajeDiv.innerHTML = '';
+
+      const confirmar = confirm(
+        tipo === 'rut'
+          ? `¿Seguro que quieres eliminar TODAS las mascotas asociadas al RUT ${valor}?`
+          : `¿Seguro que quieres eliminar a la mascota "${valor}"?`
+      );
+      if (!confirmar) return;
+
+      try {
+        const res = await axios.delete('/api/mascotas', { params: { [tipo]: valor } });
+        mostrarMensaje(`✅ ${res.data.mensaje}`, 'exito');
+        form.reset();
+      } catch (err) {
+        if (err.response) {
+          mostrarMensaje(`❌ ${err.response.data.error || 'Error al eliminar'}`, 'error');
+        } else if (err.request) {
+          mostrarMensaje('❌ No se pudo conectar con el servidor.', 'error');
+        } else {
+          mostrarMensaje(`❌ Error inesperado: ${err.message}`, 'error');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

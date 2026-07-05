@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listado de Mascotas</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Listado de Mascotas</h1>
+    <a href="index.html" class="btn-back">← Volver al Menú</a>
+
+    <div id="mensaje"></div>
+    <div id="tabla-container"><p>Cargando...</p></div>
+  </div>
+
+  <script>
+    const mensajeDiv = document.getElementById('mensaje');
+    const tablaContainer = document.getElementById('tabla-container');
+
+    function mostrarError(texto) {
+      mensajeDiv.innerHTML = `<div class="mensaje error">${texto}</div>`;
+    }
+
+    function renderTabla(mascotas) {
+      if (mascotas.length === 0) {
+        tablaContainer.innerHTML = '<p class="tabla-vacia">No hay mascotas registradas.</p>';
+        return;
+      }
+      const filas = mascotas.map(m => `
+        <tr>
+          <td>${m.nombre}</td>
+          <td>${m.rut}</td>
+        </tr>
+      `).join('');
+
+      tablaContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Nombre</th><th>RUT del dueño</th></tr>
+          </thead>
+          <tbody>${filas}</tbody>
+        </table>
+      `;
+    }
+
+    async function cargarMascotas() {
+      try {
+        const res = await axios.get('/api/mascotas');
+        renderTabla(res.data);
+      } catch (err) {
+        if (err.response) {
+          mostrarError(`❌ ${err.response.data.error || 'Error al obtener las mascotas'}`);
+        } else if (err.request) {
+          mostrarError('❌ No se pudo conectar con el servidor.');
+        } else {
+          mostrarError(`❌ Error inesperado: ${err.message}`);
+        }
+        tablaContainer.innerHTML = '';
+      }
+    }
+
+    cargarMascotas();
+  </script>
+</body>
+</html>

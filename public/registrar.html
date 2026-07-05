@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registrar Mascota</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Registrar Mascota</h1>
+    <a href="index.html" class="btn-back">← Volver al Menú</a>
+
+    <form id="form-registro">
+      <label for="nombre">Nombre de la mascota</label>
+      <input type="text" id="nombre" placeholder="Ej: Firulais" required>
+
+      <label for="rut">RUT del dueño</label>
+      <input type="text" id="rut" placeholder="Ej: 12345678-9" required>
+
+      <button type="submit" class="btn">Registrar</button>
+    </form>
+
+    <div id="mensaje"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-registro');
+    const mensajeDiv = document.getElementById('mensaje');
+
+    function mostrarMensaje(texto, tipo) {
+      mensajeDiv.innerHTML = `<div class="mensaje ${tipo}">${texto}</div>`;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value.trim();
+      const rut = document.getElementById('rut').value.trim();
+
+      mensajeDiv.innerHTML = '';
+
+      try {
+        const res = await axios.post('/api/mascotas', { nombre, rut });
+        mostrarMensaje(
+          `✅ Mascota "${res.data.nombre}" registrada correctamente para el RUT ${res.data.rut}`,
+          'exito'
+        );
+        form.reset();
+      } catch (err) {
+        if (err.response) {
+          // El servidor respondió con un código de error (400, 409, 500, etc.)
+          mostrarMensaje(`❌ ${err.response.data.error || 'Error al registrar la mascota'}`, 'error');
+        } else if (err.request) {
+          // La petición se hizo pero no hubo respuesta (servidor caído, sin red)
+          mostrarMensaje('❌ No se pudo conectar con el servidor. Verifique que el servicio esté corriendo.', 'error');
+        } else {
+          mostrarMensaje(`❌ Error inesperado: ${err.message}`, 'error');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

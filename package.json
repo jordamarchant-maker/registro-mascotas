@@ -1,0 +1,12 @@
+{
+  "name": "registro-mascotas",
+  "version": "1.0.0",
+  "description": "Sistema de Registro Civil de Mascotas - Evaluacion Final Modulo 6",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

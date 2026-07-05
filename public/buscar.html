@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscar Mascota</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Buscar Mascota</h1>
+    <a href="index.html" class="btn-back">← Volver al Menú</a>
+
+    <form id="form-buscar">
+      <label for="tipo">Buscar por</label>
+      <select id="tipo">
+        <option value="nombre">Nombre de la mascota</option>
+        <option value="rut">RUT del dueño</option>
+      </select>
+
+      <label for="valor">Valor a buscar</label>
+      <input type="text" id="valor" placeholder="Ej: Firulais o 12345678-9" required>
+
+      <button type="submit" class="btn">Buscar</button>
+    </form>
+
+    <div id="mensaje"></div>
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-buscar');
+    const mensajeDiv = document.getElementById('mensaje');
+    const resultadoDiv = document.getElementById('resultado');
+
+    function mostrarMensaje(texto, tipo) {
+      mensajeDiv.innerHTML = `<div class="mensaje ${tipo}">${texto}</div>`;
+    }
+
+    function renderResultado(data) {
+      const lista = Array.isArray(data) ? data : [data];
+      if (lista.length === 0) {
+        resultadoDiv.innerHTML = '<p class="tabla-vacia">Sin resultados.</p>';
+        return;
+      }
+      const filas = lista.map(m => `
+        <tr><td>${m.nombre}</td><td>${m.rut}</td></tr>
+      `).join('');
+      resultadoDiv.innerHTML = `
+        <table>
+          <thead><tr><th>Nombre</th><th>RUT del dueño</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      `;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById('tipo').value;
+      const valor = document.getElementById('valor').value.trim();
+
+      mensajeDiv.innerHTML = '';
+      resultadoDiv.innerHTML = '';
+
+      try {
+        const res = await axios.get('/api/mascotas', { params: { [tipo]: valor } });
+        const cantidad = Array.isArray(res.data) ? res.data.length : 1;
+        if (cantidad === 0) {
+          mostrarMensaje('No se encontraron resultados.', 'error');
+        } else {
+          renderResultado(res.data);
+        }
+      } catch (err) {
+        if (err.response) {
+          mostrarMensaje(`❌ ${err.response.data.error || 'Error en la búsqueda'}`, 'error');
+        } else if (err.request) {
+          mostrarMensaje('❌ No se pudo conectar con el servidor.', 'error');
+        } else {
+          mostrarMensaje(`❌ Error inesperado: ${err.message}`, 'error');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
